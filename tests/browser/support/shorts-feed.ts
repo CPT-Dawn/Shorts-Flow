@@ -453,7 +453,7 @@ function focusPage(window: Window) {
  * aria-label.
  */
 function railControls(document: Document) {
-  const rail = document.querySelector('ytd-reel-video-renderer reel-action-bar-view-model');
+  const rail = document.querySelector(':is(ytd-reel-video-renderer, ytd-reel-video-renderer-cow) reel-action-bar-view-model');
   if (!rail) return [];
   return [...rail.children].flatMap((item) => {
     const element = item.querySelector<HTMLElement>('button, [role="button"]');

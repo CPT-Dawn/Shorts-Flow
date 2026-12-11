@@ -28,6 +28,10 @@ ytd-app > #content > ytd-page-manager > ytd-shorts[is-dark?][is-up-arrow-hidden?
 
 ### Active reel
 
+> **2026-12 update:** Chromium browsers are now served `ytd-reel-video-renderer-cow` in place of
+> `ytd-reel-video-renderer` (same position, same `#experiment-overlay` and rail inside); Firefox
+> still gets the old tag. Match both. Seen live in Chromium 156 on 2026-12-11.
+
 - `ytd-reel-video-renderer[is-active]` **no longer exists**. The document holds a single
   `ytd-reel-video-renderer`. YouTube moves it, with its player and `<video>`, into whichever
   `.reel-video-in-sequence-new` slot is current. Slot ids are plain numbers (`#0`, `#1`, …).

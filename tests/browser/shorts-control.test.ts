@@ -210,6 +210,18 @@ describe.each(testPages)('on $name', (page) => {
     await expect.poll(() => shortsFeed.railLabels().slice(-2)).toEqual(['Auto-Scroll', SOUND]);
   });
 
+  it("is in the rail when YouTube serves its renamed renderer, as Chromium gets since 2026-12", async () => {
+    const { shortsFeed } = await withControl();
+    const old = shortsFeed.document.querySelector('ytd-reel-video-renderer')!;
+    const renamed = shortsFeed.document.createElement('ytd-reel-video-renderer-cow');
+    renamed.append(...old.childNodes);
+    renamed.querySelector('[data-shorts-flow="shorts-control"]')!.remove();
+
+    old.replaceWith(renamed);
+
+    await expect.poll(() => shortsFeed.railLabels().slice(-2)).toEqual(['Auto-Scroll', SOUND]);
+  });
+
   it('goes with the engine when it is torn down', async () => {
     const { shortsFeed } = await withControl();
 

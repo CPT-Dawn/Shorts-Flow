@@ -86,6 +86,12 @@ export function advanceFeed(document: Document): void {
 export const SPONSORED_SHORT_MARK = 'ytd-ad-slot-renderer';
 
 const SHORTS_ELEMENT = 'ytd-shorts';
+/**
+ * YouTube's one Shorts renderer. Since 2026-12 Chromium browsers are served
+ * `ytd-reel-video-renderer-cow`, the same element renamed for an experiment;
+ * Firefox still gets `ytd-reel-video-renderer`. Either may be the one.
+ */
+const REEL_RENDERER = ':is(ytd-reel-video-renderer, ytd-reel-video-renderer-cow)';
 const SHORT_SLOT = '.reel-video-in-sequence-new';
 const SHORTS_CONTAINER = 'ytd-shorts #shorts-container';
 
@@ -141,7 +147,7 @@ export function isSponsoredShort({ holding, onScreen }: FeedPosition): boolean {
 }
 
 function holdingSlot(document: Document): Element | undefined {
-  const renderer = document.querySelector('ytd-shorts ytd-reel-video-renderer');
+  const renderer = document.querySelector(`${SHORTS_ELEMENT} ${REEL_RENDERER}`);
   return renderer?.closest(SHORT_SLOT) ?? renderer ?? undefined;
 }
 
@@ -328,8 +334,8 @@ export function watchTheme(document: Document, changed: (dark: boolean) => void,
 // The action rail (2026-11): `reel-action-bar-view-model` beside the Current
 // Short holds Like, Comments, Share, Remix and the sound thumbnail
 // (`pivot-button-view-model`), in that order. YouTube builds it afresh for
-// every Short, inside the one renderer, inside `ytd-shorts`.
-const ACTION_RAIL = 'ytd-reel-video-renderer reel-action-bar-view-model';
+// every Short, inside the one renderer (REEL_RENDERER), inside `ytd-shorts`.
+const ACTION_RAIL = `${REEL_RENDERER} reel-action-bar-view-model`;
 const SOUND_THUMBNAIL = ':scope > pivot-button-view-model';
 
 /**
