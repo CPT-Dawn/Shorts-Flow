@@ -134,7 +134,6 @@ export function createGap(feed: Feed, advances: () => boolean): Gap {
         advance();
       };
       timer = feed.setTimeout(look, Math.min(LOOK_EVERY, seconds * 1000));
-
     },
   };
 }
