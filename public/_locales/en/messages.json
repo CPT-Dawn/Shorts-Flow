@@ -40,24 +40,6 @@
     "message": "Moves on when a Short ends",
     "description": "Under the Auto-Scroll switch while it is on."
   },
-  "popupAutoScrollOnGap": {
-    "message": "Moves on $SECONDS$ s after a Short ends",
-    "description": "Under the Auto-Scroll switch while it is on with a Gap set: the Short stands still at its end for that many seconds, then Shorts Flow moves to the next Short.",
-    "placeholders": { "seconds": { "content": "$1", "example": "2" } }
-  },
-  "popupGap": {
-    "message": "Gap between Shorts",
-    "description": "Accessible name of the picker on the Auto-Scroll card for the Gap: how long a Short that has ended stands still on its last frame before Auto-Scroll moves to the next Short."
-  },
-  "popupGapOff": {
-    "message": "No gap",
-    "description": "Choice in the Gap picker: Auto-Scroll moves on the moment a Short ends. Keep it short: it sits beside the Auto-Scroll switch."
-  },
-  "popupGapSeconds": {
-    "message": "$SECONDS$ s gap",
-    "description": "Choice in the Gap picker, a number of seconds to wait between Shorts, such as \"2 s gap\". Keep it short: it sits beside the Auto-Scroll switch.",
-    "placeholders": { "seconds": { "content": "$1", "example": "2" } }
-  },
   "popupAutoScrollOff": {
     "message": "Each Short loops until you swipe",
     "description": "Under the Auto-Scroll switch while it is off."

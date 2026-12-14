@@ -34,10 +34,7 @@ const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home
 /** Inputs that take a click or a choice, not typing. */
 const NOT_TYPED = new Set(['button', 'checkbox', 'color', 'file', 'image', 'radio', 'range', 'reset', 'submit']);
 
-/** One visit's Holds, and the Short Shorts Flow itself has paused, if it has. */
-type FeedHolds = { holds: Set<Hold>; ownPause: HTMLVideoElement | undefined };
-
-const holdsByFeed = new WeakMap<Feed, FeedHolds>();
+const holdsByFeed = new WeakMap<Feed, Set<Hold>>();
 
 /**
  * Starts watching for Holds on this visit to the Shorts Feed (a manual scroll
@@ -46,7 +43,7 @@ const holdsByFeed = new WeakMap<Feed, FeedHolds>();
  * once as it mounts, and the check as often as it likes.
  */
 export function watchHolds(feed: Feed): () => boolean {
-  const { holds } = holdsOf(feed);
+  const holds = holdsOf(feed);
   return () => {
     for (const hold of holds) if (hold()) return true;
     return false;
@@ -60,49 +57,28 @@ export function watchHolds(feed: Feed): () => boolean {
  * Returns a function that removes it; it goes anyway when the visit ends.
  */
 export function holdWhile(feed: Feed, hold: Hold): () => void {
-  const { holds } = holdsOf(feed);
+  const holds = holdsOf(feed);
   holds.add(hold);
   return () => holds.delete(hold);
 }
 
-/**
- * Pauses the Shorts video for Shorts Flow's own ends (the Gap), without the
- * pause being a Hold: the viewer did not pause it. It stops being Shorts
- * Flow's pause once the video plays again, or once `release`, the function
- * returned, is called; a pause after that is the viewer's again.
- */
-export function pauseWithoutHold(feed: Feed, video: HTMLVideoElement): () => void {
-  const state = holdsOf(feed);
-  const release = () => {
-    if (state.ownPause === video) state.ownPause = undefined;
-  };
-  state.ownPause = video;
-  video.addEventListener('play', release, { once: true, signal: feed.signal });
-  video.pause();
-  return release;
-}
-
-function holdsOf(feed: Feed): FeedHolds {
-  let state = holdsByFeed.get(feed);
-  if (!state) {
+function holdsOf(feed: Feed): Set<Hold> {
+  let holds = holdsByFeed.get(feed);
+  if (!holds) {
     const { document } = feed;
     let scrolledByHandAt: number | undefined;
     watchManualNavigation(feed, () => (scrolledByHandAt = feed.clock.monotonic()));
-    const holds = new Set<Hold>([
-      // YouTube loops Shorts, so a paused one was paused by the viewer, unless Shorts Flow paused it.
-      () => {
-        const video = shortsVideo(document);
-        return isPaused(video) && video !== state!.ownPause;
-      },
+    holds = new Set<Hold>([
+      // YouTube loops Shorts, so a paused one was paused by the viewer.
+      () => isPaused(shortsVideo(document)),
       () => isPanelOpen(document),
       () => isMenuOrDialogOpen(document),
       () => isTyping(document),
       () => scrolledByHandAt !== undefined && feed.clock.monotonic() - scrolledByHandAt < MANUAL_SCROLL_HOLD,
     ]);
-    state = { holds, ownPause: undefined };
-    holdsByFeed.set(feed, state);
+    holdsByFeed.set(feed, holds);
   }
-  return state;
+  return holds;
 }
 
 /**

@@ -256,8 +256,6 @@ describe('keyboard', () => {
     await expect.poll(async () => (await settings.get()).autoScroll).toBe(false);
 
     await userEvent.tab();
-    await expect.element(page.getByRole('combobox', { name: 'Gap between Shorts' })).toHaveFocus();
-    await userEvent.tab();
     await expect.element(page.getByRole('switch', { name: 'Skip Sponsored Shorts' })).toHaveFocus();
     await userEvent.tab();
     await expect.element(page.getByRole('switch', { name: 'Show button on Shorts' })).toHaveFocus();
@@ -285,7 +283,6 @@ describe('keyboard', () => {
 
     for (const name of [
       'Auto-Scroll',
-      'Gap between Shorts',
       'Skip Sponsored Shorts',
       'Show button on Shorts',
       'Preferred Speed',

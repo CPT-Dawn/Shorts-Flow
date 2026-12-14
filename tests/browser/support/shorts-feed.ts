@@ -56,8 +56,6 @@ export type ShortsFeed = {
   playing(): boolean;
   /** Plays the Current Short on from where it was paused, as YouTube's play control does. */
   resume(): void;
-  /** Where the Current Short is, and how long it is, in seconds. */
-  position(): { time: number; duration: number };
   /**
    * Plays a clip to its end in the hidden watch-page player YouTube keeps
    * behind the Shorts Feed. Resolves once it has ended.
@@ -266,7 +264,6 @@ export async function mountShortsFeed(
     resume() {
       void youtube.video.play().catch(() => {});
     },
-    position: () => ({ time: youtube.video.currentTime, duration: youtube.video.duration }),
     playHiddenWatchPlayer: youtube.playHiddenWatchPlayer,
     loadNextShort: youtube.loadNextShort,
     pressNextVideo() {
