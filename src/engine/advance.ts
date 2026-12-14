@@ -6,7 +6,7 @@ import { advanceFeed, feedPosition, hasMoved, watchFeedPosition, type FeedPositi
  * How long YouTube gets to move the feed off a Short after an Advance, in ms.
  * Still on that Short when it runs out, the Advance has Stalled.
  */
-const ADVANCE_WAIT = 3000;
+export const ADVANCE_WAIT = 3000;
 
 /**
  * Makes `feed.advance`: one Advance per Short, through YouTube's own
