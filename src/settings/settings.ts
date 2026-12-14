@@ -8,6 +8,11 @@ import { storage } from 'wxt/utils/storage';
 export type Settings = {
   /** Whether the Shorts Feed Advances on its own when the Current Short ends. */
   autoScroll: boolean;
+  /**
+   * The Gap: how long, in seconds, Auto-Scroll holds a Short still at its end
+   * before it Advances. 0 is off; otherwise one of `GAPS`.
+   */
+  gap: number;
   /** When to show the Break Nudge: off, or after so many Shorts Watched or minutes of Shorts playing. */
   sessionLimit: SessionLimit;
   /** Whether the Shorts Control shows in YouTube's action rail beside each Short. */
@@ -39,6 +44,8 @@ export type Shortcuts = Record<ShortcutAction, string>;
 
 export const DEFAULT_SETTINGS: Settings = {
   autoScroll: true,
+  // Off from a fresh install, so a Short Advances the moment it ends, as before 3.1.
+  gap: 0,
   sessionLimit: { kind: 'off' },
   shortsControlShown: true,
   // Off from a fresh install: the viewer opts in.
@@ -47,6 +54,9 @@ export const DEFAULT_SETTINGS: Settings = {
   preferredSpeed: 1.5,
   shortcuts: { toggleAutoScroll: 'a', toggleSpeed: 's' },
 };
+
+/** Every Gap there is to pick, in seconds: 0 is off. */
+export const GAPS: readonly number[] = [0, 1, 2, 3, 5];
 
 /** Every Preferred Speed there is to pick: 0.5× to 3× in steps of 0.25. */
 export const PREFERRED_SPEEDS: readonly number[] = Array.from({ length: 11 }, (_, i) => 0.5 + i * 0.25);

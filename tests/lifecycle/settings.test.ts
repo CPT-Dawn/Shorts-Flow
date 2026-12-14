@@ -63,6 +63,15 @@ it('remembers Speed and the Preferred Speed across a browser restart', async () 
   expect(afterRestart.preferredSpeed).toBe(2.25);
 });
 
+it('has no Gap after a fresh install, and remembers one picked', async () => {
+  expect((await createSettingsStore().get()).gap).toBe(0);
+
+  await createSettingsStore().set({ gap: 3 });
+
+  expect((await createSettingsStore().get()).gap).toBe(3);
+  expect(await fakeBrowser.storage.local.get(null)).toEqual({ gap: 3 });
+});
+
 it('has A for Auto-Scroll and S for Speed after a fresh install, and remembers a rebinding', async () => {
   expect((await createSettingsStore().get()).shortcuts).toEqual({ toggleAutoScroll: 'a', toggleSpeed: 's' });
 

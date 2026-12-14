@@ -26,6 +26,10 @@ _Avoid_: Auto-play, applicationIsOn, auto-next
 One move from the Current Short to the next Short, made by Shorts Flow.
 _Avoid_: Scroll (as a noun), next, skip (unless the Short is a Sponsored Short)
 
+**Gap**:
+An optional wait of a few seconds between the Current Short ending and Auto-Scroll Advancing, while the Short stands still at its end. Anything the viewer does that would be a Hold cancels it, and the Short plays again. Off unless the viewer sets it; Skip Sponsored Shorts never waits it.
+_Avoid_: Delay, pause (that word belongs to the Short), break (that belongs to the Break Nudge)
+
 **Sponsored Short**:
 An advertisement slotted into the Shorts Feed between Shorts. Not an ad played inside a Short.
 _Avoid_: Ad (unqualified), Shorts ad
