@@ -179,7 +179,6 @@ body {
   border-radius: 14px;
   background: var(--sf-night);
   color: var(--sf-night-ink);
-  cursor: pointer;
 }
 
 .sf-watermark {
@@ -206,9 +205,26 @@ body {
   font-size: 12.5px;
 }
 
+/* The label only groups the title, hint and switch: they sit in the card's grid. */
+.sf-feature-label {
+  display: contents;
+  cursor: pointer;
+}
+
 .sf-feature .sf-switch {
-  grid-row: 1 / span 2;
+  grid-row: 1;
   grid-column: 2;
+  justify-self: end;
+}
+
+/* The Gap picker, under the switch, slim enough to keep the card two lines. */
+.sf-feature .sf-gap {
+  position: relative;
+  grid-row: 2;
+  grid-column: 2;
+  justify-self: end;
+  padding-block: 1px;
+  font-size: 12px;
 }
 
 .sf-feature :focus-visible {

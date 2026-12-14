@@ -1,6 +1,6 @@
 import type { WhatsNew } from '@/lifecycle/whats-new';
 import type { SessionStore } from '@/settings/session';
-import type { Settings, SettingsStore } from '@/settings/settings';
+import { GAPS, type Settings, type SettingsStore } from '@/settings/settings';
 import type { BrowserInfo } from '@/site/browser-info';
 import { siteUrl } from '@/site/site-links';
 import type { HostAccess } from './host-access';
@@ -128,25 +128,44 @@ export function mountPopup(
     return dot;
   };
 
-  // Auto-Scroll: the one bright thing, on the night card.
+  // Auto-Scroll: the one bright thing, on the night card. The Gap is how it
+  // moves on, so its picker sits on the card too, under the switch; the
+  // hint says what both together do. A row of its own would push the
+  // Popup past the browser's 600 px once every notice and field shows.
   const autoScrollTitle = element('span', 'sf-feature-title', getMessage('popupAutoScroll'));
   autoScrollTitle.id = 'sf-auto-scroll';
   const autoScrollHint = element('span', 'sf-feature-hint');
   autoScrollHint.id = 'sf-auto-scroll-hint';
   const autoScroll = switchInput('sf-switch sf-switch-pearl', autoScrollTitle.id, autoScrollHint.id);
   autoScroll.addEventListener('change', () => void settings.set({ autoScroll: autoScroll.checked }), { signal });
+  // Works with Auto-Scroll off too, so the viewer can set it before turning Auto-Scroll on.
+  const gap = element('select', 'sf-select sf-gap');
+  gap.setAttribute('aria-label', getMessage('popupGap'));
+  gap.setAttribute('aria-describedby', autoScrollHint.id);
+  for (const seconds of GAPS) {
+    const label = seconds === 0 ? getMessage('popupGapOff') : getMessage('popupGapSeconds', [numbers.format(seconds)]);
+    gap.append(new Option(label, String(seconds)));
+  }
+  gap.addEventListener('change', () => void settings.set({ gap: Number(gap.value) }), { signal });
+  gap.disabled = true;
   const feature = element(
-    'label',
+    'div',
     'sf-feature',
     drawMark(document, 'line', 'sf-watermark'),
-    autoScrollTitle,
-    autoScrollHint,
-    autoScroll,
+    // The title and hint are the switch's label, so a click on them switches it.
+    element('label', 'sf-feature-label', autoScrollTitle, autoScrollHint, autoScroll),
+    gap,
   );
-  watchSettings(({ autoScroll: on }) => {
+  watchSettings(({ autoScroll: on, gap: seconds }) => {
     autoScroll.checked = on;
     autoScroll.disabled = false;
-    autoScrollHint.textContent = getMessage(on ? 'popupAutoScrollOn' : 'popupAutoScrollOff');
+    gap.value = String(seconds);
+    gap.disabled = false;
+    autoScrollHint.textContent = !on
+      ? getMessage('popupAutoScrollOff')
+      : seconds > 0
+        ? getMessage('popupAutoScrollOnGap', [numbers.format(seconds)])
+        : getMessage('popupAutoScrollOn');
   });
 
   // The status line: whether the tab the Popup opened over is on the Shorts
