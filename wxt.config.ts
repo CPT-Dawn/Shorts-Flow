@@ -25,6 +25,7 @@ export const SOURCES = [
   'public/**',
   'package.json',
   'bun.lock',
+  'patches/**',
   'tsconfig.json',
   'wxt.config.ts',
   'SOURCE-BUILD.md',
