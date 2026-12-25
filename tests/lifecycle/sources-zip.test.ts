@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
@@ -8,6 +9,12 @@ import { zip } from 'wxt';
 // package from it. It must hold what that takes and nothing else: never the
 // tests, the design docs, or the YouTube captures kept on this machine only.
 const ZIP_TIMEOUT = 120_000;
+
+/** The patches `bun install` applies: without them a reviewer's install fails. */
+const { patchedDependencies = {} } = JSON.parse(readFileSync('package.json', 'utf8')) as {
+  patchedDependencies?: Record<string, string>;
+};
+const PATCHES = Object.values(patchedDependencies);
 
 /** The names of the files in a zip, from its central directory. */
 function zipEntries(zip: Buffer): string[] {
@@ -67,6 +74,7 @@ describe('the Firefox sources zip', () => {
         'src/popup/popup.css',
         'public/_locales/en/messages.json',
         'public/icon/shorts-flow.svg',
+        ...PATCHES,
       ]),
     );
   });
@@ -74,7 +82,11 @@ describe('the Firefox sources zip', () => {
   it('holds nothing but the extension source, its assets and the root build files', () => {
     const rootFiles = ['SOURCE-BUILD.md', 'LICENSE', 'package.json', 'bun.lock', 'tsconfig.json', 'wxt.config.ts'];
     const elsewhere = entries.filter(
-      (entry) => !rootFiles.includes(entry) && !entry.startsWith('src/') && !entry.startsWith('public/'),
+      (entry) =>
+        !rootFiles.includes(entry) &&
+        !PATCHES.includes(entry) &&
+        !entry.startsWith('src/') &&
+        !entry.startsWith('public/'),
     );
     expect(elsewhere).toEqual([]);
   });
