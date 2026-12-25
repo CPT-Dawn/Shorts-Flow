@@ -35,6 +35,7 @@ submitted package's, file for file. To zip it the way the release does, run
 ## What is in this zip
 
 `src/` (the extension's TypeScript and CSS), `public/` (icons and locale
-files, copied as they are), `package.json`, `bun.lock`, `tsconfig.json`,
+files, copied as they are), `package.json`, `bun.lock`, `patches/` (which
+`bun install` applies to a build tool's dependency), `tsconfig.json`,
 `wxt.config.ts`, this file and the licence. The repository's tests, design
 documents and tooling are left out: none of them goes into the package.
