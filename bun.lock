@@ -5,7 +5,7 @@
     "": {
       "name": "shorts-flow",
       "devDependencies": {
-        "@fontsource/instrument-sans": "5.3.1",
+        "@fontsource/instrument-sans": "6.0.0",
         "@fontsource/sora": "6.0.0",
         "@vitest/browser-playwright": "5.1.2",
         "cheerio": "1.2.0",
@@ -79,7 +79,7 @@
 
     "@fluent/syntax": ["@fluent/syntax@0.19.0", "", {}, "sha512-5D2qVpZrgpjtqU4eNOcWGp1gnUCgjfM+vKGE2y03kKN6z5EBhtx0qdRFbg8QuNNj8wXNoX93KJoYb+NqoxswmQ=="],
 
-    "@fontsource/instrument-sans": ["@fontsource/instrument-sans@5.3.1", "", {}, "sha512-7hsh0pFGn3jEAUkN5cxGUurdRQiUr/6RTdDbLMVpSk7Xj5gNnp2U81cwghtlzsb7cUJhZB5/ahVDzJhthaZcvg=="],
+    "@fontsource/instrument-sans": ["@fontsource/instrument-sans@6.0.0", "", {}, "sha512-5It9zpRdEV/Wajl2mVsX9aJtpxNJYbAnfTycJk6/I5lpE+V14A8ms9BLRYH9QgHUR2zXyCyP/WUrnkBylkKbtQ=="],
 
     "@fontsource/sora": ["@fontsource/sora@6.0.0", "", {}, "sha512-2ntCfZd/QhDbbXpzppuv2BSejn7tuy3a8fRKlCvm3OXvhVrJWEHXmsLMBNmsEzzJPUWrP7uV1FMHshPH3DGt9g=="],
 
