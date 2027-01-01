@@ -146,9 +146,9 @@ export type ShortsFeed = {
   /** Drags the Current Short back to its start, as the viewer can at any time. */
   scrubToStart(): void;
   /**
-   * Has the browser report the Current Short `seconds` behind where it plays,
-   * as Firefox does on a busy computer: it reports the last frame it managed to
-   * show.
+   * Has the browser report the Current Short `seconds` behind where it plays
+   * until it next starts over, as Firefox does on a busy computer: it reports
+   * the last frame it managed to show.
    */
   reportLate(seconds: number): void;
   /** Closes the open comments or description panel with its ✕, as the viewer does. */
@@ -247,6 +247,8 @@ export async function mountShortsFeed(
   window.frameElement!.addEventListener('load', () => push('page reloaded'));
   const youtube = playLikeYouTube(window, page, push, { sponsoredKeepsAddress });
 
+  // How far behind the browser reports the video (see `reportLate`).
+  let late = 0;
   const unmount = mountEngine(document, { settings, session, getMessage, clock, signal });
   let mounted = true;
   const unmountEngine = () => {
@@ -364,9 +366,16 @@ export async function mountShortsFeed(
       const { video } = youtube;
       const { HTMLMediaElement } = window as Window & typeof globalThis;
       const { get, set } = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'currentTime')!;
+      late = seconds;
+      let before = 0;
       Object.defineProperty(video, 'currentTime', {
         configurable: true,
-        get: () => Math.max(0, get!.call(video) - seconds),
+        get() {
+          const time = get!.call(video);
+          if (time < before) late = 0;
+          before = time;
+          return Math.max(0, time - late);
+        },
         set: (time: number) => set!.call(video, time),
       });
     },
@@ -374,9 +383,9 @@ export async function mountShortsFeed(
       await expect.poll(() => youtube.video.currentTime, { interval: 10, timeout: 5000 }).toBeGreaterThanOrEqual(seconds);
     },
     async freezeOverTheEnd() {
-      const { video } = youtube;
-      await expect.poll(() => video.duration - video.currentTime, { interval: 10, timeout: 5000 }).toBeLessThan(0.3);
-      const until = performance.now() + (video.duration - video.currentTime) * 1000 + 800;
+      const left = () => youtube.video.duration - (youtube.video.currentTime + late);
+      await expect.poll(left, { interval: 10, timeout: 5000 }).toBeLessThan(0.3);
+      const until = performance.now() + left() * 1000 + 800;
       while (performance.now() < until);
     },
     closePanel() {

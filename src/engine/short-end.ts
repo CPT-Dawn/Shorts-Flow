@@ -8,14 +8,6 @@ import { currentShortId, isShortsVideo } from './youtube';
  */
 const END_TOLERANCE = 0.25;
 
-/**
- * How far, in seconds of real time, a Short may be past the position the
- * browser reports. Firefox reports the last frame it managed to show, which
- * on a busy computer is up to 0.4 s old, and a Short can loop before the
- * reports catch up.
- */
-const MAX_LAG = 0.5;
-
 /** The last time the Shorts video reported where it was. */
 type Report = {
   /** Which Short it was playing. */
@@ -23,10 +15,10 @@ type Report = {
   /** Its playback position, in seconds. */
   time: number;
   /**
-   * Where it had got to by the reports before this one, in seconds, had it
-   * kept going: `time`, or up to `MAX_LAG` past it.
+   * Where it should be by the reports before this one, in seconds, had it kept
+   * going: `time`, or past it if the browser reports late.
    */
-  reached: number;
+  due: number;
   /** When it was there, in ms on the page's clock. */
   at: number;
   /** How fast it was playing on from there: 0 while paused or waiting for data. */
@@ -66,20 +58,28 @@ export function watchShortEnds(feed: Feed, onEnd: () => void): void {
     const at = event.timeStamp;
     const jumpedBack = last !== undefined && time < last.time;
     // Where playback had got to when it jumped, had it kept going since its
-    // last report. Sparse or late reports, at any speed, still see it reach the
-    // end.
-    const reached = last ? last.reached + ((at - last.at) / 1000) * last.speed : time;
-    const finished =
-      video.ended || time >= duration || (jumpedBack && reached >= duration - END_TOLERANCE * last!.speed);
+    // last report. Sparse reports, at any speed, still see it reach the end.
+    const played = last ? ((at - last.at) / 1000) * last.speed : 0;
+    const wrapped = jumpedBack && last!.time + played >= duration - END_TOLERANCE * last!.speed;
+    // Firefox reports the last frame it managed to show, and on a busy computer
+    // a Short can loop before those reports come near its end, or even land
+    // past the last one. But then it lands just where a loop would have it by
+    // now, which a viewer's own jump hardly ever does.
+    const due = last ? last.due + played : time;
+    const looped =
+      last !== undefined &&
+      (jumpedBack || event.type === 'seeking') &&
+      Math.abs(due - duration - time) <= END_TOLERANCE * last.speed;
+    const finished = video.ended || time >= duration || wrapped || looped;
 
     if (finished && !last?.ended) onEnd();
-    // A jump back clear of the end begins the next playthrough.
-    const nextPlaythrough = jumpedBack && time < duration - END_TOLERANCE * video.playbackRate;
+    // A jump back, or a loop, clear of the end begins the next playthrough.
+    const nextPlaythrough = (jumpedBack || looped) && time < duration - END_TOLERANCE * video.playbackRate;
     last = {
       short,
       time,
       // Stopped, or moved back: the position reported is where it is.
-      reached: speed === 0 || jumpedBack ? time : Math.min(Math.max(time, reached), time + MAX_LAG * speed),
+      due: speed === 0 || jumpedBack || looped ? time : Math.max(time, due),
       at,
       speed,
       ended: !nextPlaythrough && (finished || (last?.ended ?? false)),

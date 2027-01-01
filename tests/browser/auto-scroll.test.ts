@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { server } from 'vitest/browser';
 import { aMomentLater, expectTimeline, mountShortsFeed, TWO_SHORTS } from './support/shorts-feed';
 import { createTestSettingsStore } from './support/stores';
 import { feedPages, hasNextShort } from './support/test-pages';
@@ -18,12 +19,25 @@ describe.each(feedPages.filter(hasNextShort))('on $name', (page) => {
     await expectTimeline(shortsFeed, ['Short 1 started over', 'Short 2 is current']);
   });
 
-  it('Advances at the first end though a busy computer reports the Short late', async () => {
+  it.each([0.4, 1.5])('Advances at the first end though a busy computer reports the Short %f s late', async (late) => {
     const shortsFeed = await mountShortsFeed(page);
-    shortsFeed.reportLate(0.4);
+    shortsFeed.reportLate(late);
 
     await expectTimeline(shortsFeed, ['Short 1 started over', 'Short 2 is current']);
   });
+
+  // Only Firefox loops a Short while the page is too busy to run anything.
+  it.runIf(server.browser === 'firefox')(
+    'Advances at the first end though the next playthrough is past the last late report',
+    async () => {
+      const shortsFeed = await mountShortsFeed(page);
+      shortsFeed.reportLate(1.5);
+
+      await shortsFeed.freezeOverTheEnd();
+
+      await expectTimeline(shortsFeed, ['Short 1 started over', 'Short 2 is current']);
+    },
+  );
 
   it('stays on a Short the viewer drags back to its start, reported late or not', async () => {
     for (const late of [0, 0.4]) {
