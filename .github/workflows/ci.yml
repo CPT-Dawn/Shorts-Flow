@@ -5,6 +5,9 @@ on:
   pull_request:
   # The daily bun audit starts this on the fix it opens.
   workflow_dispatch:
+  # Daily too: a quiet tree still breaks when a toolchain or runner moves.
+  schedule:
+    - cron: "47 6 * * *"
 
 permissions:
   contents: read
