@@ -10,6 +10,34 @@ describe.each(feedPages.filter(hasNextShort))('on $name', (page) => {
     await expectTimeline(shortsFeed, ['Short 1 started over', 'Short 2 is current']);
   });
 
+  it('Advances when a busy page hears late that the Short ended', async () => {
+    const shortsFeed = await mountShortsFeed(page);
+
+    await shortsFeed.freezeOverTheEnd();
+
+    await expectTimeline(shortsFeed, ['Short 1 started over', 'Short 2 is current']);
+  });
+
+  it('Advances at the first end though a busy computer reports the Short late', async () => {
+    const shortsFeed = await mountShortsFeed(page);
+    shortsFeed.reportLate(0.4);
+
+    await expectTimeline(shortsFeed, ['Short 1 started over', 'Short 2 is current']);
+  });
+
+  it('stays on a Short the viewer drags back to its start, reported late or not', async () => {
+    for (const late of [0, 0.4]) {
+      const shortsFeed = await mountShortsFeed(page);
+      shortsFeed.reportLate(late);
+      await shortsFeed.playTo(1);
+
+      shortsFeed.scrubToStart();
+      await aMomentLater();
+
+      expect(shortsFeed.timeline).toEqual([]);
+    }
+  });
+
   it('keeps Advancing, one Short at a time, each at its own end', async () => {
     const shortsFeed = await mountShortsFeed(page);
 

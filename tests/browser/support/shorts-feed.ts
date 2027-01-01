@@ -134,6 +134,23 @@ export type ShortsFeed = {
   play(): void;
   /** Drags the Current Short's progress to its very end, as the viewer can while it is paused. */
   scrubToEnd(): void;
+  /**
+   * Lets the Current Short play to just before its end, then keeps the page
+   * too busy to run anything until the next playthrough is well under way,
+   * as a slow computer can. Firefox loops the video meanwhile, and reports it
+   * late.
+   */
+  freezeOverTheEnd(): Promise<void>;
+  /** Waits while the Current Short plays on until it is `seconds` in. */
+  playTo(seconds: number): Promise<void>;
+  /** Drags the Current Short back to its start, as the viewer can at any time. */
+  scrubToStart(): void;
+  /**
+   * Has the browser report the Current Short `seconds` behind where it plays,
+   * as Firefox does on a busy computer: it reports the last frame it managed to
+   * show.
+   */
+  reportLate(seconds: number): void;
   /** Closes the open comments or description panel with its ✕, as the viewer does. */
   closePanel(): void;
   /** Opens a YouTube menu on the page (a dropdown, as the overflow ⋮ opens), as the viewer does. */
@@ -341,8 +358,26 @@ export async function mountShortsFeed(
     play() {
       youtube.video.play().catch(() => {});
     },
-    scrubToEnd() {
-      youtube.video.currentTime = youtube.video.duration;
+    scrubToEnd: () => youtube.scrubTo(youtube.video.duration),
+    scrubToStart: () => youtube.scrubTo(0),
+    reportLate(seconds) {
+      const { video } = youtube;
+      const { HTMLMediaElement } = window as Window & typeof globalThis;
+      const { get, set } = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'currentTime')!;
+      Object.defineProperty(video, 'currentTime', {
+        configurable: true,
+        get: () => Math.max(0, get!.call(video) - seconds),
+        set: (time: number) => set!.call(video, time),
+      });
+    },
+    async playTo(seconds) {
+      await expect.poll(() => youtube.video.currentTime, { interval: 10, timeout: 5000 }).toBeGreaterThanOrEqual(seconds);
+    },
+    async freezeOverTheEnd() {
+      const { video } = youtube;
+      await expect.poll(() => video.duration - video.currentTime, { interval: 10, timeout: 5000 }).toBeLessThan(0.3);
+      const until = performance.now() + (video.duration - video.currentTime) * 1000 + 800;
+      while (performance.now() < until);
     },
     closePanel() {
       // What YouTube does when the panel's ✕ is pressed.
@@ -490,8 +525,13 @@ function playLikeYouTube(
 
   video.muted = true;
   video.play().catch(() => {});
+  // Every seek is the video looping, except the viewer's own. Where the video
+  // is by now doesn't tell: Firefox plays on while a busy page keeps the event
+  // waiting, so the new playthrough can be well under way.
+  let scrubbing = false;
   video.addEventListener('seeking', () => {
-    if (video.currentTime < 0.5) push(`Short ${current - opening + 1} started over`);
+    if (scrubbing) scrubbing = false;
+    else push(`Short ${current - opening + 1} started over`);
   });
 
   const moveTo = (step: 1 | -1) => {
@@ -523,6 +563,10 @@ function playLikeYouTube(
 
   return {
     video,
+    scrubTo(time: number) {
+      scrubbing = true;
+      video.currentTime = time;
+    },
     previous: () => moveTo(-1),
     loadNextShort() {
       const slots = shorts.querySelectorAll('.reel-video-in-sequence-new');
