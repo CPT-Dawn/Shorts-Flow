@@ -5,10 +5,11 @@ on:
   pull_request:
   # The daily bun audit starts this on the fix it opens.
   workflow_dispatch:
-  # release.yml runs this on the commit it is about to release.
+  # release.yml runs this on the release it has prepared on release-next.
   workflow_call:
     inputs:
-      ref:
+      sha:
+        description: "The release commit, which has to be what release-next holds"
         required: true
         type: string
   # Daily too: a quiet tree still breaks when a toolchain or runner moves.
@@ -19,7 +20,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ inputs.ref || github.ref }}
+  group: ci-${{ inputs.sha || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -29,7 +30,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.sha && 'release-next' || '' }} # empty: the commit that started this
           persist-credentials: false
+      - name: Check that this is the release
+        if: inputs.sha
+        env:
+          SHA: ${{ inputs.sha }}
+        run: test "$(git rev-parse HEAD)" = "$SHA"
 
       # WXT, Vitest and web-ext run on Node; Bun installs and runs the scripts.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
