@@ -9,11 +9,7 @@ on:
     tags:
       - 'v*'
 
-permissions:
-  contents: write
-  # Build provenance for the zips (actions/attest-build-provenance).
-  id-token: write
-  attestations: write
+permissions: {}
 
 concurrency:
   group: release-${{ github.ref }}
@@ -23,20 +19,29 @@ jobs:
   release:
     timeout-minutes: 45
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the GitHub Release
+      # Build provenance for the zips (actions/attest-build-provenance).
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Full history, to check the tag sits on main.
           fetch-depth: 0
+          persist-credentials: false
 
+      # A release restores no cache: another run could have poisoned it.
       # WXT, Vitest and web-ext run on Node; Bun installs and runs the scripts.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: 26
+          package-manager-cache: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           # Keep in step with packageManager in package.json.
           bun-version: 1.5.0
+          no-cache: true
 
       - name: Tag matches package.json version
         run: |
