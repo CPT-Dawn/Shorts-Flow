@@ -1,0 +1,7 @@
+{
+  "name": "Shorts Flow",
+  "repo": "CPT-Dawn/Shorts-Flow",
+  "chromeId": "kfkkpgeijmfhmdhlcnoecidgceljccdf",
+  "firefoxId": "shorts-flow@cptdawn.dev",
+  "reviewerNotes": "Shorts Flow is built with WXT. SOURCE-BUILD.md in the sources zip says how to rebuild this package, with Bun 1.5.0 and Node.js 26: bun install --frozen-lockfile && bun run build:firefox. The result is in .output/firefox-mv3. Shorts Flow collects no data."
+}

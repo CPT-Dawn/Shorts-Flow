@@ -99,7 +99,7 @@ bun run dev                                # or dev:firefox
 
 CI runs the typecheck, every test project, both builds and `web-ext lint` on each push and pull request.
 
-**Releasing.** Work through `docs/release/checklist.md`, then push a signed `v*` tag that matches `package.json`. The Release workflow re-runs the gate and attaches the zips to a GitHub Release. Store uploads stay manual, using `docs/release/store-listing.md`.
+**Releasing.** Patch and minor versions release themselves every Wednesday when something that ships has changed: `.github/workflows/release.yml` runs the gate, publishes the GitHub Release and sends the packages to both stores. Before a major one, work through `docs/release/checklist.md`. Listing text changes by hand, from `docs/release/store-listing.md`.
 
 **Map.**
 `src/entrypoints/` holds the thin WXT entrypoints, `src/popup/` the popup, and `public/_locales/en/messages.json` every user-facing string.

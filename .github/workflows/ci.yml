@@ -5,6 +5,12 @@ on:
   pull_request:
   # The daily bun audit starts this on the fix it opens.
   workflow_dispatch:
+  # release.yml runs this on the commit it is about to release.
+  workflow_call:
+    inputs:
+      ref:
+        required: true
+        type: string
   # Daily too: a quiet tree still breaks when a toolchain or runner moves.
   schedule:
     - cron: "47 6 * * *"
@@ -13,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ inputs.ref || github.ref }}
   cancel-in-progress: true
 
 jobs:

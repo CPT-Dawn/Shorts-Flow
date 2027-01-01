@@ -16,6 +16,10 @@ Default vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
+### Releases
+
+`.github/workflows/release.yml` releases by itself every Wednesday when the packages differ from the last release's. The commits under `src/`, `public/`, `wxt.config.ts`, `package.json`, `bun.lock` and `patches/` decide the version and are the release notes users read: `feat:` is a minor, `!` or a `BREAKING CHANGE:` footer a major that waits for the owner, everything else a patch. Leave the version in `package.json` alone. `gh workflow run release.yml` releases now; `-f dry_run=true` rehearses; `-f tag=vX.Y.Z` sends an existing release to the stores.
+
 <!-- gantry:begin: gantry init writes this section; edit outside it -->
 ## Gantry
 
