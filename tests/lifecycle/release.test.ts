@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-// The store listing and the tag workflow are what store visitors and the
-// maintainer actually meet at release, so they are checked like code.
+// The store listing and the source build are what store visitors and Firefox's
+// reviewers meet, so they are checked like code. release.yml's own tests are in
+// tests/tools/release.test.ts.
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 /** The body of one `## Heading` section of a Markdown file. */
@@ -50,55 +51,18 @@ describe('the store listing', () => {
   });
 });
 
-describe('the release workflow', () => {
-  let workflow = '';
-  beforeAll(() => {
-    workflow = read('.github/workflows/release.yml');
+describe('the CI workflow', () => {
+  const workflow = read('.github/workflows/ci.yml');
+
+  it('pins every action to a commit, with its version alongside', () => {
+    const uses = [...workflow.matchAll(/uses:\s*(.+)$/gm)].map((match) => match[1]!.trim());
+    expect(uses.length).toBeGreaterThan(0);
+    for (const action of uses) expect(action).toMatch(/^[\w.-]+\/[\w.-]+@[0-9a-f]{40} # v\d+(\.\d+)*$/);
   });
 
-  it('runs when a v* tag is pushed', () => {
-    expect(workflow).toMatch(/on:\s*\n\s+push:\s*\n\s+tags:\s*\n\s+- ['"]?v\*['"]?/);
-  });
-
-  it('builds both zips and attaches them to a GitHub Release', () => {
-    expect(workflow).toContain('bun run zip');
-    expect(workflow).toMatch(/gh release create/);
-    expect(workflow).toContain('.output/*.zip');
-  });
-
-  it('never publishes to a store', () => {
-    expect(workflow).not.toMatch(/web-ext sign|chrome-webstore|chromewebstore|addons\.mozilla|wxt submit|publish-browser-extension/i);
-  });
-
-  it('releases only a tag on main, with build provenance for the zips', () => {
-    expect(workflow).toMatch(/fetch-depth: 0/);
-    expect(workflow).toContain('git merge-base --is-ancestor "$GITHUB_SHA" origin/main');
-    expect(workflow).toMatch(/id-token: write/);
-    expect(workflow).toMatch(/attestations: write/);
-    expect(workflow).toMatch(
-      /uses: actions\/attest-build-provenance@[0-9a-f]{40}[^\n]*\n\s+with:\n\s+subject-path: \.output\/\*\.zip/,
-    );
-    // Attested before the zips are published.
-    expect(workflow.indexOf('attest-build-provenance')).toBeLessThan(workflow.indexOf('gh release create'));
-  });
-});
-
-describe('the workflows', () => {
-  const workflows = ['.github/workflows/ci.yml', '.github/workflows/release.yml'].map((path) => ({ path, text: read(path) }));
-  const bun = JSON.parse(read('package.json')).packageManager.replace(/^bun@/, '');
-
-  it('pin every action to a commit, with its version alongside', () => {
-    for (const { path, text } of workflows) {
-      const uses = [...text.matchAll(/uses:\s*(.+)$/gm)].map((match) => match[1]!.trim());
-      expect(uses.length, path).toBeGreaterThan(0);
-      for (const action of uses) expect(action, path).toMatch(/^[\w.-]+\/[\w.-]+@[0-9a-f]{40} # v\d+(\.\d+)*$/);
-    }
-  });
-
-  it('run on the Bun version package.json names', () => {
-    for (const { path, text } of workflows) {
-      expect([...text.matchAll(/bun-version:\s*(\S+)/g)].map((match) => match[1]), path).toEqual([bun]);
-    }
+  it('runs on the Bun version package.json names', () => {
+    const bun = JSON.parse(read('package.json')).packageManager.replace(/^bun@/, '');
+    expect([...workflow.matchAll(/bun-version:\s*(\S+)/g)].map((match) => match[1])).toEqual([bun]);
   });
 });
 

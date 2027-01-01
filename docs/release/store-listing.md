@@ -82,7 +82,6 @@ All in `docs/release/store-art/`, made by `bun run store-art` from the real exte
 
 ## Uploads
 
-- Chrome package: `shorts-flow-3.0.0-chrome.zip`
-- Firefox package: `shorts-flow-3.0.0-firefox.zip`, plus the source bundle `shorts-flow-3.0.0-sources.zip` (build instructions in its `SOURCE-BUILD.md`: `bun install --frozen-lockfile && bun run build:firefox`)
-- All three are attached to the GitHub Release for the tag by `.github/workflows/release.yml`; `bun run zip` makes them locally in `.output/`.
+- `.github/workflows/release.yml` sends each release's packages to both stores, with the source bundle and the note for Firefox's reviewers in `scripts/release/config.json`. It never changes the text on this page, which goes into the stores by hand.
+- All three packages are attached to the GitHub Release; `bun run zip` makes them locally in `.output/`.
 - Store art: see "Store art" above.

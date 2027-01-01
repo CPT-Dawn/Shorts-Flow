@@ -83,7 +83,7 @@ The panel that opens from the extension's toolbar icon, and the only place holdi
 _Avoid_: Dashboard, options page, settings page
 
 **What's new**:
-The Popup link to news about recent versions. After an update it carries a dot until the viewer opens it; only the upgrade from 2.x opens a tab.
+The Popup link to news about recent versions. After an update that brought something new or fixed it carries a dot until the viewer opens it; only the upgrade from 2.x opens a tab.
 _Avoid_: Changelog, release notes, update notification
 
 ### Outreach

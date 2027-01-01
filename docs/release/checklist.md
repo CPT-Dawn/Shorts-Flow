@@ -1,6 +1,6 @@
 # Release checklist
 
-Shorts Flow ships only when the release gate is met. Copy this checklist into the release issue and tick it there; note per-browser results as a table (browser × step, pass/fail, notes). Words follow `GLOSSARY.md`.
+Patch and minor versions release themselves once their checks pass (`.github/workflows/release.yml`). A **major** version waits on GitHub for the owner's approval, and ships only when the release gate is met. Copy this checklist into the release issue and tick it there; note per-browser results as a table (browser × step, pass/fail, notes). Words follow `GLOSSARY.md`.
 
 ## Release gate
 
@@ -23,7 +23,7 @@ Load the built package: `.output/chrome-mv3` unpacked in Chrome, Edge, Brave and
 
 8. [ ] The toolbar and the extensions page show the Tideline icon (never a YouTube glyph) and the name "Shorts Flow". Firefox's toolbar icon suits both light and dark toolbars.
 9. [ ] Firefox's install prompt says Shorts Flow collects no data.
-10. [ ] A fresh install opens the Welcome Page once. An upgrade from the 2.x store version opens it once at its v3 section and leaves no 2.x keys (`applicationIsOn`, `scrollOnComments`, `showOnScreenButton`) in storage. A later 3.x update opens nothing; the Popup's What's new shows a dot until opened.
+10. [ ] A fresh install opens the Welcome Page once. An upgrade from the 2.x store version opens it once at its v3 section and leaves no 2.x keys (`applicationIsOn`, `scrollOnComments`, `showOnScreenButton`) in storage. A later 3.x update opens nothing; the Popup's What's new shows a dot until opened, if the release brought something new or fixed.
 11. [ ] Uninstall opens the Goodbye Page with the version.
 
 ## Re-verify against live YouTube
@@ -67,10 +67,10 @@ Made by `bun run store-art` (see `scripts/store-art/README.md`) from the release
 
 ## Publish
 
-Store uploads are manual. The tag workflow only builds and attaches the zips; it never publishes to a store.
+The workflow tags the release, publishes it on GitHub with the three zips and sends them to both stores. Listing text and images stay manual.
 
-35. [ ] Push a signed `v<version>` tag from `main` (for 3.0.0, `v3` was merged into `main` on 2026-11-04 in 10ae104; its histories were unrelated, so there was no PR to open). `.github/workflows/release.yml` re-runs the gate and creates the GitHub Release with the three zips. Check the release has all three.
-36. [ ] Upload the Chrome zip from the release to the existing Chrome Web Store listing. Firefox Add-ons has no listing yet: submit a new add-on (ID `shorts-flow@cptdawn.dev`, listed, Firefox for desktop only) with the Firefox zip and the sources zip. Fill in both listings and their disclosures from `docs/release/store-listing.md`.
+35. [ ] Approve the waiting Release run, then check that the GitHub Release has all three zips.
+36. [ ] The run's summary says both stores have the version. Bring both listings and their disclosures in line with `docs/release/store-listing.md` by hand.
 37. [ ] After approval, install from each store on a clean profile and repeat steps 8–12.
 38. [ ] Once the Firefox Add-ons listing is public, put its URL in the website's `apps/shortsflow/public/assets/js/config.js` (`stores.firefox.url` and its reviews link) and deploy, so "Add to Firefox" stops saying "Coming soon". Put it in `STORE_PAGES.firefox` in `src/site/site-links.ts` too, for the next release.
 
