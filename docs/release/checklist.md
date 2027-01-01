@@ -1,19 +1,19 @@
 # Release checklist
 
-Patch and minor versions release themselves once their checks pass (`.github/workflows/release.yml`). A **major** version waits on GitHub for the owner's approval, and ships only when the release gate is met. Copy this checklist into the release issue and tick it there; note per-browser results as a table (browser × step, pass/fail, notes). Words follow `GLOSSARY.md`.
+Releases go out by themselves once their checks pass (`.github/workflows/release.yml`), except three kinds whose run waits on GitHub for the owner's approval: a **major** version, one whose manifest asks for other permissions, hosts, pages or browser versions, and one that brings back a version whose GitHub Release was deleted. A major ships only when the release gate is met. Copy this checklist into the release issue and tick it there; note per-browser results as a table (browser × step, pass/fail, notes). Words follow `GLOSSARY.md`.
 
 ## Release gate
 
 All three, no exceptions:
 
-1. [ ] **Tests green.** CI is green on the commit being released (typecheck, both Vitest projects in Chromium and Firefox, both builds, `web-ext lint`).
+1. [ ] **Tests green.** CI is green on the commit the waiting run names (typecheck, both Vitest projects in Chromium and Firefox, both builds, `web-ext lint`).
 2. [ ] **Seven days of daily use.** The maintainer has used the release build daily for seven consecutive days on Chrome, Firefox and at least two of Edge, Brave and Opera, with no Advance failures. Log any Stall, missed Advance or misplaced Shorts Control on the release issue; one resets the count once fixed.
 3. [ ] **This checklist is fully ticked.**
 
 ## Build
 
 4. [ ] `bun install && bun run typecheck && bun run test`: all green locally too.
-5. [ ] `package.json` `version` is the version being released; `bun run zip` puts `shorts-flow-<version>-chrome.zip`, `shorts-flow-<version>-firefox.zip` and `shorts-flow-<version>-sources.zip` in `.output/`.
+5. [ ] While the run waits, the code still carries the last release's version. Check out the commit the run names and give it the new version yourself, as the run does after the approval: `bun scripts/release/release.ts prepare <version> /tmp/notes.md`, with the version from the run's summary (skip this for a tag that exists: check the tag out instead). Don't commit it, and undo it with `git restore .` at the end. Then `bun run zip` puts `shorts-flow-<version>-chrome.zip`, `shorts-flow-<version>-firefox.zip` and `shorts-flow-<version>-sources.zip` in `.output/`.
 6. [ ] `bun run build:firefox && bun run lint:firefox`: no errors and no new warnings. `strict_min_version` is 142: `data_collection_permissions` is known from desktop 140 but only from Android 142, and bumping clears `KEY_FIREFOX_ANDROID_UNSUPPORTED_BY_MIN_VERSION` at the cost of Firefox 140–141 desktop users (decided 2026-11-04).
 7. [ ] Unzip the sources zip in an empty folder, run `bun install && bun run build:firefox`, and check that the output matches `.output/firefox-mv3` (Firefox Add-ons reviewers do exactly this).
 
