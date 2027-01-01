@@ -7,7 +7,7 @@ sources zip and get the same files as the one submitted.
 
 - [Bun](https://bun.sh) 1.5.0 (the `packageManager` in `package.json`), which
   installs the dependencies and runs the scripts.
-- [Node.js](https://nodejs.org) 24 LTS (any version in `engines.node` works),
+- [Node.js](https://nodejs.org) 26 LTS (any version in `engines.node` works),
   which WXT and Vite run on.
 - Any OS; the release builds run on Ubuntu.
 
