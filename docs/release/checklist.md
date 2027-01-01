@@ -23,7 +23,7 @@ Load the built package: `.output/chrome-mv3` unpacked in Chrome, Edge, Brave and
 
 8. [ ] The toolbar and the extensions page show the Tideline icon (never a YouTube glyph) and the name "Shorts Flow". Firefox's toolbar icon suits both light and dark toolbars.
 9. [ ] Firefox's install prompt says Shorts Flow collects no data.
-10. [ ] A fresh install opens the Welcome Page once. An upgrade from the 2.x store version opens it once at its v3 section and leaves no 2.x keys (`applicationIsOn`, `scrollOnComments`, `showOnScreenButton`) in storage. A later 3.x update opens nothing; the Popup's What's new shows a dot until opened.
+10. [ ] A fresh install opens the Welcome Page once. An upgrade from the 2.x store version opens it once at its v3 section and leaves no 2.x keys (`applicationIsOn`, `scrollOnComments`, `showOnScreenButton`) in storage. A later 3.x update opens nothing; the Popup's What's new shows a dot until opened, if the release brought something new or fixed.
 11. [ ] Uninstall opens the Goodbye Page with the version.
 
 ## Re-verify against live YouTube

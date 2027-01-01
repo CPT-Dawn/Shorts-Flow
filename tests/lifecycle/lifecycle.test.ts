@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { startLifecycle } from '@/lifecycle/lifecycle';
 import { createWhatsNew } from '@/lifecycle/whats-new';
@@ -101,5 +101,29 @@ describe('browser update', () => {
 
     expect(await openedPages()).toEqual([]);
     expect(await createWhatsNew().isUnread()).toBe(false);
+  });
+});
+
+// Say 3.10.0 was the last release with news, and 3.10.1 only updated libraries.
+vi.mock('@/lifecycle/news-version', () => ({ NEWS_VERSION: '3.10.0' }));
+
+describe("the What's new dot", () => {
+  const unreadAfterUpdateFrom = async (previousVersion: string) => {
+    await fakeBrowser.runtime.onInstalled.trigger({ reason: 'update', previousVersion });
+    return createWhatsNew().isUnread();
+  };
+
+  it.each(['3.9.2', '3.0.0'])('lights for a viewer coming from %s, who has not had the news', async (previousVersion) => {
+    expect(await unreadAfterUpdateFrom(previousVersion)).toBe(true);
+  });
+
+  it.each(['3.10.0', '3.10.1'])('stays off for a viewer coming from %s, who has', async (previousVersion) => {
+    expect(await unreadAfterUpdateFrom(previousVersion)).toBe(false);
+  });
+
+  it('stays lit through an update without news until the viewer opens it', async () => {
+    await unreadAfterUpdateFrom('3.9.2');
+
+    expect(await unreadAfterUpdateFrom('3.10.0')).toBe(true);
   });
 });
